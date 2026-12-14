@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Favorite Travel Destinations</title>
+    <link rel="stylesheet" href="css/travel.css">
+</head>
+<body id="top">
+    <nav><a href="index.html">← Résumé</a> <a href="passport.html">Travel quiz →</a></nav>
+    <div class="intro">
+        <h1>My Favorite Travel Destinations</h1>
+        <img src="assets/img/_MG_7780.jpg" alt="Sunlight on red cliffs beneath a cloudy sky" width="5184" height="3456">
+    </div>
+    <div class="destinations">
+        <ol>
+            <li>
+                <h2>United States</h2>
+                <ul class="states">
+                    <li>Hawaii</li>
+                    <li>California</li>
+                    <li>Oregon</li>
+                    <li>Washington</li>
+                    <li>Tennessee</li>
+                    <li>Florida</li>
+                    <li>New York</li>
+                    <li>Nevada</li>
+                    <li>Idaho</li>
+                    <li>Utah</li>
+                </ul>
+            </li>
+            <li>
+                <h2>Beyond the Border</h2>
+                <ul>
+                    <li>Mexico</li>
+                    <li>Jamaica</li>
+                    <li>Grand Cayman</li>
+                </ul>
+            </li>
+        </ol>
+    </div>
+    <div class="travel-video">
+        <h2>25 Places to Visit in the U.S.</h2>
+        <iframe
+            src="https://www.youtube.com/embed/JUfybRQc_1o"
+            title="Travel video on YouTube"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allow="encrypted-media; picture-in-picture"
+            allowfullscreen>
+        </iframe>
+        <p><a href="https://www.youtube.com/watch?v=JUfybRQc_1o" target="_blank" rel="noopener">Watch on YouTube</a></p>
+    </div>
+    <section aria-labelledby="parks-heading">
+        <h2 id="parks-heading">Exploring U.S. National Parks</h2>
+        <p>Explore how visits to national parks have changed over time.</p>
+        <button id="zoom" type="button" aria-controls="parks-frame" hidden>Enlarge chart</button>
+        <figure id="parks-frame">
+            <tableau-viz id="parks" device="desktop" hide-tabs toolbar="bottom"
+                src="https://public.tableau.com/views/USNationalParksVisitationTrends/Dashboard">
+            </tableau-viz>
+        </figure>
+        <script type="module">
+            import { TableauEventType } from "https://public.tableau.com/javascripts/api/tableau.embedding.3.latest.min.js";
+
+            const chart = document.querySelector("#parks");
+            const frame = document.querySelector("#parks-frame");
+            let width = 1000;
+            let height = 800;
+
+            const zoom = document.querySelector("#zoom");
+            let enlarged = false;
+            zoom.onclick = () => {
+                enlarged = !enlarged;
+                fitChart();
+                frame.scrollTo(0, 0);
+            };
+
+            function fitChart() {
+                const scale = Math.min(1, frame.parentElement.clientWidth / width,
+                    window.innerHeight * 0.9 / height);
+                zoom.hidden = scale >= 1;
+                if (zoom.hidden) enlarged = false;
+                zoom.textContent = enlarged ? "Fit whole chart" : "Enlarge chart";
+                frame.classList.toggle("enlarged", enlarged);
+                if (enlarged) {
+                    frame.style.width = "100%";
+                    frame.style.height = "75vh";
+                    chart.style.transform = "none";
+                    return;
+                }
+                frame.style.width = width * scale + "px";
+                frame.style.height = height * scale + "px";
+                chart.style.transform = "scale(" + scale + ")";
+            }
+
+            function sizeChart(size) {
+                width = size.width;
+                height = size.height + 48; // Allow room for Tableau's toolbar.
+                chart.width = String(width);
+                chart.height = String(height);
+                chart.style.width = width + "px";
+                chart.style.height = height + "px";
+                fitChart();
+            }
+
+            chart.addEventListener(TableauEventType.FirstInteractive, () => {
+                const size = chart.workbook.activeSheet.size;
+                const bounds = size.maxSize || size.minSize;
+                if (bounds?.width && bounds.height) sizeChart(bounds);
+            }, { once: true });
+            sizeChart({ width, height });
+            window.addEventListener("resize", fitChart);
+        </script>
+        <p><a href="https://public.tableau.com/app/profile/kinsey.n.miller/viz/USNationalParksVisitationTrends/Dashboard" target="_blank" rel="noopener">Open the full dashboard on Tableau Public</a></p>
+    </section>
+    <p><a href="#top">Back to Top</a></p>
+</body>
+</html>

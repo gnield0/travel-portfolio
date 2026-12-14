@@ -1,0 +1,144 @@
+body {
+    background-color: #f7f3ed;
+    color: #303633;
+    font: 1.05rem/1.65 "Avenir Next", Arial, sans-serif;
+    max-width: 800px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+
+h1, h2 {
+    color: #294c40;
+    font-family: Georgia, serif;
+    text-align: center;
+    line-height: 1.2;
+    margin: 0 0 1rem;
+}
+
+h1 {
+    font-size: clamp(2rem, 5vw, 3rem);
+}
+
+img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(63, 43, 29, 0.18);
+}
+
+.destinations > ol {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.destinations > ol > li {
+    background: white;
+    box-shadow: 0 6px 20px rgba(63, 43, 29, 0.1);
+    border-radius: 16px;
+    padding: 1.5rem;
+}
+
+.destinations ul {
+    margin: 0;
+    padding-left: 1.3rem;
+}
+
+@media (min-width: 48rem) {
+    .states {
+        columns: 2;
+        column-gap: 2rem;
+    }
+}
+
+@media (max-width: 40rem) {
+    .destinations > ol {
+        grid-template-columns: 1fr;
+    }
+}
+
+.destinations li::marker, .destinations h2::before {
+    color: #b65d3e;
+}
+
+a {
+    color: #97452d;
+    text-underline-offset: 0.2em;
+}
+
+a:hover, a:focus-visible {
+    color: #294c40;
+}
+
+.intro {
+    text-align: center;
+}
+
+.destinations {
+    margin: 2rem 0;
+}
+
+.destinations h2::before {
+    content: counter(list-item) ". ";
+}
+
+.travel-video {
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.travel-video iframe {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+}
+
+#parks-frame {
+    margin: 0 auto;
+    overflow: clip;
+}
+
+#parks {
+    display: block;
+    transform-origin: top left;
+}
+
+nav {
+    margin-bottom: 1.25rem;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+nav a, #zoom {
+    padding: .55rem .95rem;
+    background: #294c40;
+    border: 1px solid #294c40;
+    border-radius: .65rem;
+    color: white;
+    text-decoration: none;
+    font: 600 1rem/1.5 "Avenir Next", Arial, sans-serif;
+    cursor: pointer;
+}
+
+nav a:first-child {
+    background: transparent;
+    color: #294c40;
+}
+
+nav a:hover, nav a:first-child:hover, #zoom:hover {
+    background: #97452d;
+    border-color: #97452d;
+    color: white;
+}
+
+nav a:focus-visible { outline: 3px solid #b65d3e; outline-offset: 3px; color: white; }
+nav a:first-child:focus-visible { color: #294c40; }
+#zoom { margin-bottom: 1rem; }
+#parks-frame.enlarged { overflow: auto; }

@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Postcards from Grace | Travel quiz</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0;background:#f7f3ed;color:#303633;font:1rem/1.5 "Avenir Next",Arial,sans-serif}
+main {max-width:740px;margin:auto;padding:20px 16px 40px}
+nav,header,.actions {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav {margin-bottom:18px;font-size:.94rem}
+a {color:#294c40}
+article {background:#fffdf6;border-radius:18px;overflow:hidden;box-shadow:0 12px 36px #133f481c}
+header {background:#294c40;color:white;padding:22px 5%;position:relative;isolation:isolate}
+svg {width:38%;height:100%;position:absolute;right:0;top:0;z-index:-1}
+h1,h2 {font-family:Georgia,serif;line-height:1.18;margin:6px 0}
+h1 {font-size:clamp(1.8rem,5vw,2.5rem);max-width:72%}
+small {font:bold .75rem/1.4 monospace;letter-spacing:.13em;text-transform:uppercase}
+header small {color:#ffe09e}
+section {padding:20px 5%}
+#meter {display:flex;justify-content:space-between;color:#294c40}
+p {margin:10px 0}
+ol {list-style:none;padding-left:0;margin:12px 0 18px;font:1.16rem/1.5 Georgia,serif}
+li + li {color:#aa4327;font-weight:bold}
+#choices {display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+button {font:inherit;font-weight:bold;cursor:pointer;color:white;background:#294c40;border:2px solid transparent;border-radius:10px;padding:11px 14px}
+#choices button {background:white;color:#294c40;border-color:#bbcbbb;text-align:center}
+#choices button:enabled:hover {background:#eaf0e6;border-color:#294c40}
+button:focus-visible,a:focus-visible {outline:3px solid #c15631;outline-offset:3px}
+button:disabled {cursor:default}
+#choices .right {background:#d3efdb;border-color:#287048;color:#185535}
+#choices .wrong {background:#fbe0d6;border-color:#b64a31;color:#90341e}
+#hint {background:transparent;color:#97452d;padding:8px 0;text-decoration:underline}
+#hint:disabled {color:#626968;text-decoration:none}
+.actions {margin-top:12px}
+#result {font-weight:bold;flex:1;min-width:150px}
+footer {border-top:2px dashed #b4cec6;padding:16px 5% 22px}
+#stamps {display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.stamp {display:grid;place-items:center;border:2px dashed #b4cec6;border-radius:50%;width:clamp(42px,12vw,62px);aspect-ratio:1;font:bold .9rem monospace;color:#577479}
+.earned {border:3px double #29634a;color:#29634a;transform:rotate(-10deg)}
+.earned:nth-child(even) {color:#ad4423;border-color:currentColor;transform:rotate(9deg)}
+#summary p {margin-bottom:20px}
+@media(max-width:520px){#choices {grid-template-columns:1fr}#choices button {padding:10px 6px;font-size:.94rem}header small{letter-spacing:.06em}}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="fromstratch.html">← Travel destinations</a><strong id="best"></strong></nav>
+<article>
+<header>
+<div><small>Air mail · Travel quiz</small><h1>Postcards from Grace</h1></div>
+<svg viewBox="0 0 260 140" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+<circle cx="195" cy="67" r="43" fill="#ffcc7b"/>
+<path fill="#809877" d="M0 140L120 47 196 119 260 62V140Z"/>
+<path fill="#fdf5d9" d="M87 73L120 47 151 76 122 64 112 71 108 64Z"/>
+<path fill="#496c53" d="M0 140L86 91 159 120 260 85V140Z"/>
+<path fill="#db976c" d="M70 140Q150 116 260 124V140Z"/>
+<path fill="none" stroke="white" stroke-dasharray="4 5" d="M22 60Q72 -5 150 23"/>
+<path fill="white" d="M145 15L176 25 143 32 152 24Z"/>
+</svg>
+</header>
+<section id="play">
+<div id="meter"><small id="round"></small><small id="score"></small></div>
+<h2 tabindex="-1" id="question">Where am I?</h2>
+<ol id="clues" aria-live="polite"></ol>
+<div id="choices"></div>
+<div class="actions">
+<button id="hint">Free hint</button>
+<span id="result" role="status"></span>
+<button id="next" hidden>Next stop →</button>
+</div>
+</section>
+<section id="summary" hidden>
+<h2 id="total" tabindex="-1"></h2>
+<p id="recap"></p>
+<button id="restart">Play again</button>
+</section>
+<footer><small id="count"></small><div id="stamps"></div></footer>
+</article>
+</main>
+<script>
+const places = [
+ ['Hawaii','HI','Surfing at Waikiki Beach','Honolulu and Pearl Harbor'],
+ ['California','CA','The Golden Gate Bridge','Hollywood and Los Angeles'],
+ ['Oregon','OR','Crater Lake and Mount Hood','Portland and Eugene'],
+ ['Washington','WA','The Space Needle','Seattle and Puget Sound'],
+ ['Tennessee','TN','Country music in Nashville','Memphis and Graceland'],
+ ['Florida','FL','Alligators in the Everglades','Miami and Orlando'],
+ ['New York','NY','Times Square','Manhattan and Brooklyn'],
+ ['Nevada','NV','Neon lights on the Las Vegas Strip','Reno and Carson City'],
+ ['Idaho','ID','Famous for potatoes','Boise is the capital'],
+ ['Utah','UT','Delicate Arch in Moab','Salt Lake City'],
+ ['Mexico','MX','Maya ruins near Cancún','Home of tacos and mariachi'],
+ ['Jamaica','JM','The birthplace of reggae','Kingston and Montego Bay'],
+ ['Grand Cayman','GC','Stingray City and Seven Mile Beach','The largest Cayman island']
+];
+const el = id => document.getElementById(id); const stops = 5;
+let trip, index, points, locked, stamps, best = 0;
+try { best = Number(localStorage.getItem('graceTripBest')) || 0; } catch {}
+function shuffle(list) {
+ const items = [...list];
+ for(let i=items.length-1;i>0;i--){
+  const j = Math.floor(Math.random()*(i+1));
+  [items[i],items[j]]=[items[j],items[i]];
+ }
+ return items;
+}
+function start(){
+ trip=shuffle(places).slice(0,stops);
+ index=points=0;
+ stamps=[];
+ el('summary').hidden=true;
+ el('play').hidden=false;
+ el('best').textContent='Best: '+best+' / 500';
+ showStop();
+}
+function update(){
+ el('score').textContent=points+' points';
+ el('count').textContent='Passport · '+stamps.filter(Boolean).length+' of 5 stamps';
+ el('stamps').replaceChildren();
+ for(let i=0;i<stops;i++){
+  const mark=document.createElement('span');
+  mark.className=stamps[i]?'stamp earned':'stamp';
+  mark.textContent=stamps[i]?.[1] || (i<stamps.length?'×':i+1);
+  mark.title=stamps[i]?.[0] || (i<stamps.length?'Missed':'Stop '+(i+1));
+  el('stamps').append(mark);
+ }
+}
+function reveal(){
+ if(locked || el('hint').hidden) return;
+ const item=document.createElement('li');
+ item.textContent=trip[index][3];
+ el('clues').append(item);
+ el('hint').hidden=true;
+ el('choices').children[0].focus();
+}
+function showStop(){
+ locked=false;
+ el('round').textContent='Stop '+(index+1)+' of '+stops;
+ el('result').textContent='';
+ el('hint').hidden=false;
+ el('next').hidden=true;
+ el('clues').replaceChildren();
+ el('choices').replaceChildren();
+ const answer=trip[index];
+ const others=shuffle(places.filter(p=>p!==answer)).slice(0,2);
+ for(const place of shuffle([answer,...others])){
+  const button=document.createElement('button');
+  button.textContent=place[0];
+  button.onclick=()=>{
+   if(locked) return;
+   locked=true;
+   const correct=place===answer;
+   const gain=correct?100:0;
+   points+=gain;
+   stamps.push(correct?answer:null);
+   for(const option of el('choices').children){
+    option.disabled=true;
+    if(option.textContent===answer[0]) option.className='right';
+   }
+   if(!correct) button.className='wrong';
+   el('result').textContent=correct?'Correct! +'+gain+' points.':'It was '+answer[0]+'.';
+   el('hint').hidden=true;
+   el('next').hidden=false;
+   el('next').textContent=index===stops-1?'See results':'Next stop →';
+   update();
+   el('next').focus();
+  };
+  el('choices').append(button);
+ }
+ const clue=document.createElement('li');
+ clue.textContent=answer[2];
+ el('clues').append(clue);
+ update();
+}
+el('hint').onclick=reveal;
+el('next').onclick=()=>{
+ if(!locked) return;
+ if(++index<stops){ showStop(); el('question').focus(); return; }
+ best=Math.max(points,best);
+ try { localStorage.setItem('graceTripBest',String(best)); } catch {}
+ el('best').textContent='Best: '+best+' / 500';
+ el('play').hidden=true;
+ el('summary').hidden=false;
+ el('total').textContent='Trip complete · '+points+' / 500';
+ const missed=trip.filter((p,i)=>!stamps[i]);
+ el('recap').textContent=missed.length?'Places to revisit: '+missed.map(p=>p[0]).join(', ')+'.':'You collected every stamp!';
+ el('total').focus();
+};
+el('restart').onclick=()=>{start();el('question').focus();};
+start();
+</script>
+</body>
+</html>
